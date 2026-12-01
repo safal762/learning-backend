@@ -1,0 +1,19 @@
+{
+  "name": "backendproject",
+  "version": "1.0.0",
+  "description": "making the complete backend project while learning ",
+  "keywords": [
+    "javascript",
+    "backend"
+  ],
+  "author": "safal bhattarai",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "Dev": "nodemon index.js"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "prettier": "^3.10.1"
+  }
+}
