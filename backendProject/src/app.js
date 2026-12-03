@@ -1,0 +1,17 @@
+import express from 'express'
+import cookieparser from 'cookie-parser'
+import cors from 'cors'
+import { limit } from './constants'
+const app=express()
+
+app.use(cors({
+    origin:process.env.CORS_URL  // we will take the origin url from env and used * env which means request from any url is accepted  
+    // but it is not a good practice 
+}))
+
+app.use(express.json({limit:limit}))  // we can get the data in the json form so need to handel it // and limit is used to prevent the access data flow which crash the app 
+
+app.use(express.urlencoded({limit:limit})) // sending data from url is a special case we use space special characters and we can see that it is converted into % + or any other 
+// that is handeled by urlencoded 
+
+app.use(cookieparser())
