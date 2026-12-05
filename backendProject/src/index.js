@@ -1,9 +1,9 @@
 
 import connectDb from "./db/index.js";
-import express from 'express'
+import { app } from "./app.js";
 connectDb() // in production grade when we connect the database then something is passed using the promises 
 .then(()=>{
-        express().listen(process.env.PORT || 5000,()=>{
+        app.listen(process.env.PORT || 5000,()=>{
             console.log(`app is listening at ${process.env.PORT}`)
         })
 })

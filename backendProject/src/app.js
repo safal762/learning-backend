@@ -1,7 +1,8 @@
 import express from 'express'
 import cookieparser from 'cookie-parser'
 import cors from 'cors'
-import { limit } from './constants'
+import { limit } from './constants.js'
+
 const app=express()
 
 app.use(cors({
@@ -15,3 +16,16 @@ app.use(express.urlencoded({limit:limit})) // sending data from url is a special
 // that is handeled by urlencoded 
 
 app.use(cookieparser())
+
+// here the segration is performed to make the file  well sorted and easy 
+// router import 
+import router from './routes/user.routes.js'
+
+// routes declaration 
+
+app.use("/api/v1/user",router) // when we extract the Router from the express then we need to use the middleware // otherwise it is not needed 
+// here when user hit the url /user then middleware give control to user.routes.router router 
+// this the standarized url 
+
+
+export {app}
