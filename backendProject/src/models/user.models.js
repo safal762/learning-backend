@@ -26,10 +26,10 @@ const userSchema = new Schema(
     },
     avatar: {
       type: String, // cloudaniry url
+          required: [true, "avtar is required"],
     },
     coverImage: {
       type: String, // cloudaniry url
-      required: [true, "coverImage is required"],
     },
     watchHistory: [
       {
@@ -48,10 +48,10 @@ const userSchema = new Schema(
   { timestamps: true },
 );
 
-userSchema.pre("save", function (next) {
+userSchema.pre("save", async function (next) {
   // here we do not use the arrow function because it doesnot have access of this
   if (!this.isModified("password")) return next(); // if password is modified then if is not executed as we reveresed the conditioin using !
-  this.password = bcrypt.hash(this.password, 10);
+  this.password = await bcrypt.hash(this.password, 10);
   next();
 }); // pre is a middleware which accepts   // here pre executes just before something is going to be saved in database
 
