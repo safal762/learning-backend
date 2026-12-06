@@ -19,7 +19,7 @@ const userSchema = new Schema(
       lowercase: true,
       trim: [true, "email is required"],
     },
-    fullName: {
+    fullname: {
       type: String,
       required: true,
       trim: [true, "fullname is required"],
@@ -48,11 +48,10 @@ const userSchema = new Schema(
   { timestamps: true },
 );
 
-userSchema.pre("save", async function (next) {
-  // here we do not use the arrow function because it doesnot have access of this
-  if (!this.isModified("password")) return next(); // if password is modified then if is not executed as we reveresed the conditioin using !
+userSchema.pre("save", async function () { // pre doesnot use the next in latest version 
+  // async hooks in modern mongoose don't receive next; just return/resolve
+  if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 10);
-  next();
 }); // pre is a middleware which accepts   // here pre executes just before something is going to be saved in database
 
 userSchema.methods.isPasswordCorrect = async function (password) {
