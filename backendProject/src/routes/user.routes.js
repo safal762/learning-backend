@@ -3,6 +3,7 @@ import {
   loginUser,
   registerUser,
   logoutUser,
+  accessAndRefreshToken,
 } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
@@ -28,5 +29,5 @@ router.route("/login").post(loginUser);
 // secured routes
 
 router.route("/logout").post(authMiddleware, logoutUser);
-
+router.route("/refresh-token").post(accessAndRefreshToken)
 export default router;

@@ -67,7 +67,7 @@ userSchema.methods.acessToken = function () {
     },  // this frist parameter is payload // simply means data 
     process.env.ACCESS_TOKEN_SECRET,
     {
-     expiresIn: ACCESS_TOKEN_EXPIRY,
+     expiresIn: process.env.ACCESS_TOKEN_EXPIRY,
     },
   );
 };
@@ -79,7 +79,7 @@ userSchema.methods.refreshToken = function () {
     },
     process.env.REFRESH_TOKEN_SECRET,
     {
-     expiresIn: REFRESH_TOKEN_EXPIRY,
+     expiresIn: process.env.REFRESH_TOKEN_EXPIRY,
     },
   ))
 };

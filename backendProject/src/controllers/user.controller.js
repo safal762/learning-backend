@@ -3,20 +3,17 @@ import { apiError } from "../utils/ApiError.js";
 import { User } from "../models/user.models.js";
 import { fileUpload } from "../utils/cloudinary.js";
 import { apiResponse } from "../utils/ApiResponse.js";
+import jwt from "jsonwebtoken";
 
 const generateRefreshAndAccessToken = async (userId) => {
   try {
     const user = await User.findById(userId);
     const accessToken = user.acessToken();
     const refreshToken = user.refreshToken();
-
     user.refreshTokens = refreshToken;
     await user.save({ validateBeforeSave: false }); // need await because we need to save the refresh token in database which can take time
 
-    return {
-      accessToken,
-      refreshToken,
-    };
+    return { accessToken, refreshToken };
   } catch (error) {
     throw new apiError(
       500,
@@ -43,8 +40,7 @@ const registerUser = asyncHandeler(async (req, res) => {
   // return response
 
   const { username, email, fullname, password } = req.body;
-  console.log(username, email);
-  console.log(req.body);
+
   if (
     [username, email, fullname, password].some((feild) => feild.trim() === "")
   ) {
@@ -101,8 +97,7 @@ const loginUser = asyncHandeler(async (req, res) => {
   // send cookies
 
   const { username, email, password } = req.body;
-
-  if (!username || !email) {
+  if (!email) {
     throw new apiError(400, "username or email is requied");
   }
 
@@ -118,18 +113,20 @@ const loginUser = asyncHandeler(async (req, res) => {
   if (!isPasswordValid) {
     throw new apiError(401, "enter the correct password");
   }
-  const { accessToken, refreshToken } = generateRefreshAndAccessToken(user._id);
+  const { accessToken, refreshToken } = await generateRefreshAndAccessToken(
+    user._id,
+  ); // because it is an async function
 
-  user.refreshTokens = refreshToken; // we called the database before generateRefreshAndAccessToken so we need to call the database using findOne or findById or we can assign the refresh tokens in it directly
-
-  const logedInUser = user.select("-password -refreshTokens");
+  // we called the database before generateRefreshAndAccessToken so we need to call the database using findOne or findById or we can assign the refresh tokens in it directly
+  const logedInUser = await User.findById(user._id).select(
+    "-password -refreshTokens",
+  );
 
   const options = {
     // here we are doing options for cookies // cookies can be accessed from frontend and can be changed to prevent it we use options and with this cookies can be changed only from the server
     httpOnly: true,
     secure: true,
   };
-
   return res
     .status(200)
     .cookie("accessToken", accessToken, options) // accessToken is name another accesToken is variable which holds accessToken values and third one is options which carry options of cookie
@@ -166,7 +163,6 @@ const logoutUser = asyncHandeler(async (req, res) => {
     httpOnly: true,
     secure: true,
   };
-
   return res
     .status(200)
     .clearCookie("accessToken", options) // removes the cookies from the browser
@@ -174,4 +170,49 @@ const logoutUser = asyncHandeler(async (req, res) => {
     .json(new apiResponse(201, {}, "logout sucessfully"));
 });
 
-export { registerUser, loginUser , logoutUser };
+const accessAndRefreshToken = asyncHandeler(async (req, res) => { // we are using this because this automatically refresh/creates the refresh token by checking access tokens 
+  try {
+    const token = req.cookies?.refreshToken || req.body?.refreshToken;
+  
+    if (!token) {
+      throw new apiError(401, "invalid access token");
+    }
+  
+    const decodedToken = jwt.verify(token, process.env.REFRESH_TOKEN_SECRET);
+  
+    const user = await User.findById(decodedToken._id);
+  
+    if (!user) {
+      throw new apiError(404, "user not found");
+    }
+  
+    if (!(token === user.refreshTokens)) {
+      throw new apiError(401, "token is invalid or used");
+    }
+    const { accessToken, refreshToken } = await generateRefreshAndAccessToken(
+      user._id,
+    );
+  
+    const options = {
+      httpOnly: true,
+      secure: true,
+    };
+  
+    return res
+      .status(200)
+      .cookie("accessToken", accessToken, options)
+      .cookie("refreshToken", refreshToken, options)
+      .json(
+        201,
+        {
+          accessToken,
+          refreshToken,
+        },
+        "user loggedin sucessfully using tokens",
+      );
+  } catch (error) {
+    throw new apiError(500,"something went wrong whhile refreshing refresh tokens")
+  }
+});
+
+export { registerUser, loginUser, logoutUser, accessAndRefreshToken };

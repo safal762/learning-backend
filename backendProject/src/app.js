@@ -14,7 +14,7 @@ app.use(
 
 app.use(express.json({ limit: limit })); // we can get the data in the json form so need to handel it // and limit is used to prevent the access data flow which crash the app
 
-app.use(express.urlencoded({ limit: limit })); // sending data from url is a special case we use space special characters and we can see that it is converted into % + or any other
+app.use(express.urlencoded({ limit: limit,extended:true })); // sending data from url is a special case we use space special characters and we can see that it is converted into % + or any other
 // that is handeled by urlencoded
 
 app.use(cookieparser());
