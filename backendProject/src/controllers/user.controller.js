@@ -170,34 +170,35 @@ const logoutUser = asyncHandeler(async (req, res) => {
     .json(new apiResponse(201, {}, "logout sucessfully"));
 });
 
-const accessAndRefreshToken = asyncHandeler(async (req, res) => { // we are using this because this automatically refresh/creates the refresh token by checking access tokens 
+const accessAndRefreshToken = asyncHandeler(async (req, res) => {
+  // we are using this because this automatically refresh/creates the refresh token by checking access tokens
   try {
     const token = req.cookies?.refreshToken || req.body?.refreshToken;
-  
+
     if (!token) {
       throw new apiError(401, "invalid access token");
     }
-  
+
     const decodedToken = jwt.verify(token, process.env.REFRESH_TOKEN_SECRET);
-  
+
     const user = await User.findById(decodedToken._id);
-  
+
     if (!user) {
       throw new apiError(404, "user not found");
     }
-  
+
     if (!(token === user.refreshTokens)) {
       throw new apiError(401, "token is invalid or used");
     }
     const { accessToken, refreshToken } = await generateRefreshAndAccessToken(
       user._id,
     );
-  
+
     const options = {
       httpOnly: true,
       secure: true,
     };
-  
+
     return res
       .status(200)
       .cookie("accessToken", accessToken, options)
@@ -211,8 +212,157 @@ const accessAndRefreshToken = asyncHandeler(async (req, res) => { // we are usin
         "user loggedin sucessfully using tokens",
       );
   } catch (error) {
-    throw new apiError(500,"something went wrong whhile refreshing refresh tokens")
+    throw new apiError(
+      500,
+      "something went wrong whhile refreshing refresh tokens",
+    );
   }
 });
 
-export { registerUser, loginUser, logoutUser, accessAndRefreshToken };
+const changePassword = asyncHandeler(async (req, res) => {
+  const { oldPassword, newPassword } = req.body;
+
+  if (!oldPassword) {
+    throw new apiError(400, "enter the oldPassword");
+  }
+
+  if (!newPassword) {
+    throw new apiError(400, "enter the newPassword");
+  }
+
+  const user = User.findById(req.user);
+
+  if (!user) {
+    throw new apiError(404, "user not found");
+  }
+
+  const isPasswordCorrect = await user.isPasswordCorrect(oldPassword);
+
+  if (!isPasswordCorrect) {
+    throw new apiError(401, "password is incorrec");
+  }
+
+  user.password = newPassword;
+  await user.save({ validateBeforeSave: false });
+
+  return res
+    .status(200)
+    .json(new apiResponse(201, {}, "password updated sucessfully"));
+});
+
+const getCurrentUser = asyncHandeler(async (req, res) => {
+  return res
+    .status(200)
+    .json(new apiResponse(201, req?.user, "got current user sucessfully"));
+});
+
+const updateUserInfo = asyncHandeler(async (req, res) => {
+  const { fullname, email } = req.body;
+
+  if (!fullname || !email) {
+    throw new apiError(400, "enter fullname  and email");
+  }
+
+  const user = await User.findByIdAndUpdate(
+    req.user._id,
+    {
+      $set: {
+        username,
+        password,
+      },
+    },
+    {
+      new: true,
+    },
+  ).select("-password -refreshTokens");
+
+  if (!user) {
+    throw new apiError(404, "user not found");
+  }
+
+  return res
+    .status(200)
+    .json(new apiResponse(201, user, "updated sucessfully"));
+});
+
+const updateAvatar = asyncHandeler(async (req, res) => {
+  const avatarUser = req.file; // comes from user when uplodes the image to change avatar
+
+  if (!avatarUser) {
+    throw new apiError(404, "avatar image not found");
+  }
+
+  const avatar = await fileUpload(avatarUser); // uploding in cloudinary
+
+  if (!avatar) {
+    throw new apiError(
+      500,
+      "something went wrong while uploding files in cloudinary",
+    );
+  }
+
+  const user = await User.findByIdAndUpdate(
+    req.user._id,
+    {
+      $set: {
+        avatar: avatar.url,
+      },
+    },
+    {
+      new: true,
+    },
+  ).select("-password -refreshTokens");
+
+  if (!user) {
+    throw new apiError(404, "user not found");
+  }
+
+  return res.status(200).json(201, user, "avatar updated sucessfully");
+});
+
+const updateCoverImage = asyncHandeler(async (req, res) => {
+  const coverImageUser = req.file;
+
+  if (!coverImageUser) {
+    throw new apiError(404, "image not found");
+  }
+
+  const coverImage = await fileUpload(coverImageUser); // uploding files in cloudinary
+
+  if (!coverImageUser) {
+    throw new apiError(
+      500,
+      "something went song while uploding image in cloudinary",
+    );
+  }
+
+  const user = User.findByIdAndUpdate(
+    req.user._id,
+    {
+      $set: coverImage.url,
+    },
+    {
+      new: true,
+    },
+  ).select("-password -refreshTokens");
+
+  if (!user) {
+    throw new apiError(404, "user not found");
+  }
+
+  return res
+    .status(200)
+    .json(new apiResponse(201, user, "coverImage updated sucessfully"));
+});
+
+export {
+  registerUser,
+  loginUser,
+  logoutUser,
+  accessAndRefreshToken,
+  changePassword,
+  getCurrentUser,
+  updateUserInfo,
+  updateAvatar,
+  updateCoverImage,
+};
