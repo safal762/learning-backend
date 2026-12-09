@@ -430,6 +430,57 @@ const subscriberAndSubscription = asyncHandeler(async (req, res) => {
     );
 });
 
+const getWatchHistory=asyncHandeler(async(req,res)=>{
+  const user = await User.aggregate([
+    {
+      $match:{
+      _id:  new mongoose.Types.ObjectId(req.user._id) // we get our id here and we use this id and the id present in document to get the sorted value
+      }
+    },
+    {
+      $lookup:{
+        from:"videos", // search in video collection
+        localField:"watchHistory",// use the id from the user watch history 
+        foreignField:"_id", // compare the user watch history id  to  the video collection id 
+        as:"watchHistory", // store matching vedio documents in watch history 
+        pipeline:[ // here we are writting the sub pipeline // we write if we check our frist lookup and just after that we also want data from another document also 
+          {
+            $lookup:{
+              from:"users",// search in user collection
+              localField:"owner",// use video owner id 
+              foreignField:"_id",// compare video owner id with user id 
+              as:"owner", // store the matching document in owner 
+              pipeline:[
+                {
+                  $project:{
+                    username:1,
+                    fullname:1,
+                    avatar:1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            $addFields:{
+              owner:{
+                $frist:"$owner"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ])
+
+  return res
+  .status(200)
+  .json(new apiResponse(201,
+    user[0].watchHistory,
+    "watch history fetched sucessfully"
+  ))
+})
+
 export {
   registerUser,
   loginUser,
@@ -441,4 +492,5 @@ export {
   updateAvatar,
   updateCoverImage,
   subscriberAndSubscription,
+  getWatchHistory
 };
