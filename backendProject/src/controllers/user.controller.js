@@ -355,6 +355,81 @@ const updateCoverImage = asyncHandeler(async (req, res) => {
     .json(new apiResponse(201, user, "coverImage updated sucessfully"));
 });
 
+const subscriberAndSubscription = asyncHandeler(async (req, res) => {
+  const username = req.params; // we get the value of username through email whene some one search something
+
+  if (!username?.trim()) {
+    throw new apiError(400, "username not found");
+  }
+
+  // aggeration pipeline
+
+  const channel = await User.aggregate([
+    {
+      $match: {
+        username: username?.toLowerCase(),
+      },
+    },
+    {
+      $lookup: {
+        from: "subscriptions",
+        localField: "_id", // subscriber id
+        foreginField: "channel", // channel id
+        as: "subscribers",
+      },
+    },
+    {
+      $lookup: {
+        from: "subscriptions",
+        localField: "_id", // channel id
+        foreginField: "subscribers", // subscriber id
+        as: "channel",
+      },
+    },
+    {
+      $addFields: {
+        // addFields add the feilds in the user document
+        // counts the total number of both subscribers and channel subscribe to
+        totalSubscribers: {
+          $size: "$subscribers", // using $ because this has become feild
+        },
+        totalChannelSubscribed: {
+          $size: "$channel",
+        },
+        isSubscribed: {
+          $cond: {
+            if: { in: [req.user._id, "$subscribers.subscribe"] },
+            then: true,
+            else: false,
+          },
+        },
+      },
+    },
+    {
+      $project: {
+        // here the keys with the value 1 passes in frontend
+        fullname: 1,
+        username: 1,
+        email: 1,
+        avatar: 1,
+        coverImage: 1,
+        totalSubscribers: 1,
+        totalChannelSubscribed: 1,
+        isSubscribed: 1,
+      },
+    },
+  ]);
+  if (!channel?.length) {
+    throw new apiError("404", "no channel found");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new apiResponse(201, channel[0], "subscriber calculated sucessfully"),
+    );
+});
+
 export {
   registerUser,
   loginUser,
@@ -365,4 +440,5 @@ export {
   updateUserInfo,
   updateAvatar,
   updateCoverImage,
+  subscriberAndSubscription,
 };
