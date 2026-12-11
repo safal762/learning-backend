@@ -14,7 +14,7 @@ import {
 } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
-const router = Router();
+const userRouter = Router();
 
 router.route("/register").post(
   upload.fields([
@@ -51,4 +51,4 @@ router
   .post(authMiddleware, subscriberAndSubscription); // here we are sending data from url so we use variable /:username both side name should be same
 router.route("/watch-history").get(authMiddleware, getWatchHistory);
 
-export default router;
+export default userRouter;

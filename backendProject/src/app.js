@@ -21,12 +21,14 @@ app.use(cookieparser());
 
 // here the segration is performed to make the file  well sorted and easy
 // router import
-import router from "./routes/user.routes.js";
+import userRouter from "./routes/user.routes.js";
+import likeRouter from "./routes/like.routes.js"
 
 // routes declaration
 
-app.use("/api/v1/user", router); // when we extract the Router from the express then we need to use the middleware // otherwise it is not needed
+app.use("/api/v1/user", userRouter); // when we extract the Router from the express then we need to use the middleware // otherwise it is not needed
 // here when user hit the url /user then middleware give control to user.routes.router router
 // this the standarized url
 
+app.use("/api/v1/like",likeRouter)
 export { app };
