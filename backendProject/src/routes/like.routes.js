@@ -10,10 +10,10 @@ import {
 const likeRouter = Router();
 
 // secured router 
-router.route("/comment/:commentId").post(authMiddleware, toggleCommentLike);
-router.route("/tweet/:tweetId").post(authMiddleware, toggleTweetLike);
-router.route("/video/:videoId").post(authMiddleware, toggleVideoLike);
-router.route("/get-liked-videos").get(authMiddleware, getLikedVideos);
+likeRouter.route("/comment/:commentId").post(authMiddleware, toggleCommentLike);
+likeRouter.route("/tweet/:tweetId").post(authMiddleware, toggleTweetLike);
+likeRouter.route("/video/:videoId").post(authMiddleware, toggleVideoLike);
+likeRouter.route("/get-liked-videos").get(authMiddleware, getLikedVideos);
 
 
 export default likeRouter

@@ -23,7 +23,7 @@ app.use(cookieparser());
 // router import
 import userRouter from "./routes/user.routes.js";
 import likeRouter from "./routes/like.routes.js"
-
+import { commentRouter } from "./routes/comments.routes.js";
 // routes declaration
 
 app.use("/api/v1/user", userRouter); // when we extract the Router from the express then we need to use the middleware // otherwise it is not needed
@@ -31,4 +31,5 @@ app.use("/api/v1/user", userRouter); // when we extract the Router from the expr
 // this the standarized url
 
 app.use("/api/v1/like",likeRouter)
+app.use("/api/v1/comment",commentRouter)
 export { app };

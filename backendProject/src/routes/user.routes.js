@@ -16,7 +16,7 @@ import { upload } from "../middlewares/multer.middleware.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 const userRouter = Router();
 
-router.route("/register").post(
+userRouter.route("/register").post(
   upload.fields([
     // here we are injecting the middleware for files
     {
@@ -31,24 +31,24 @@ router.route("/register").post(
   registerUser,
 );
 
-router.route("/login").post(loginUser);
+userRouter.route("/login").post(loginUser);
 
 // secured routes
 
-router.route("/logout").post(authMiddleware, logoutUser);
-router.route("/refresh-token").post(accessAndRefreshToken);
-router.route("/change-passowrd").post(authMiddleware, changePassword);
-router.route("/current-user").get(authMiddleware, getCurrentUser);
-router.route("/updateUser-info").patch(authMiddleware, updateUserInfo);
-router
+userRouter.route("/logout").post(authMiddleware, logoutUser);
+userRouter.route("/refresh-token").post(accessAndRefreshToken);
+userRouter.route("/change-passowrd").post(authMiddleware, changePassword);
+userRouter.route("/current-user").get(authMiddleware, getCurrentUser);
+userRouter.route("/updateUser-info").patch(authMiddleware, updateUserInfo);
+userRouter
   .route("/update-avatar")
   .patch(authMiddleware, upload.single("avatar"), updateAvatar);
-router
+userRouter
   .route("/updateCover-Image")
   .patch(authMiddleware, upload.single("coverImage"), updateCoverImage);
-router
+userRouter
   .route("/channel/:username")
   .post(authMiddleware, subscriberAndSubscription); // here we are sending data from url so we use variable /:username both side name should be same
-router.route("/watch-history").get(authMiddleware, getWatchHistory);
+userRouter.route("/watch-history").get(authMiddleware, getWatchHistory);
 
 export default userRouter;
