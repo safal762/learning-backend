@@ -1,7 +1,6 @@
 import asyncHandeler from "../utils/asyncHandeler.js";
 import { apiError } from "../utils/ApiError.js";
 import { Playlist } from "../models/playlist.model.js";
-import { Video } from "../models/video.models.js";
 import { apiResponse } from "../utils/ApiResponse.js";
 import mongoose from "mongoose";
 
