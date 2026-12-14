@@ -27,6 +27,7 @@ import { commentRouter } from "./routes/comments.routes.js";
 import { healthRoute } from "./routes/healthcheck.routes.js";
 import { tweetRouter } from "./routes/tweers.route.js";
 import { subscriptionRouter } from "./routes/subscription.routes.js";
+import { videoRouter } from "./routes/video.routes.js";
 // routes declaration
 
 app.use("/api/v1/user", userRouter); // when we extract the Router from the express then we need to use the middleware // otherwise it is not needed
@@ -38,4 +39,5 @@ app.use("/api/v1/comment", commentRouter);
 app.use("/api/v1/check", healthRoute);
 app.use("/api/v1/tweet", tweetRouter);
 app.use("/api/v1/subscription",subscriptionRouter)
+app.use("/api/v1/video",videoRouter)
 export { app };
